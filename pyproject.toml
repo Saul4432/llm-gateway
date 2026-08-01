@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-gateway"
+version = "0.1.0"
+description = "Cost-aware LLM gateway: capability routing, per-client budgets, provider failover, Spanish-market guardrails and Prometheus metrics - zero API keys required to test."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Saúl Gimeno", email = "gimenosaul@gmail.com" }]
+keywords = ["llm", "gateway", "router", "budget", "guardrails", "fallback"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+dependencies = ["pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "coverage>=7.0",
+    "ruff==0.15.11",
+    "mypy==1.20.2",
+    "agent-reliability-kit @ git+https://github.com/Saul4432/agent-reliability-kit.git@main",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llmgw"]
+
+[tool.hatch.metadata]
+# The dev extra depends on agent-reliability-kit straight from its git repo
+# (it is not on PyPI); hatchling requires opting into direct references.
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "C90", "RUF"]
+mccabe.max-complexity = 12
+
+[tool.mypy]
+strict = true
+files = ["src/llmgw"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/llmgw"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
